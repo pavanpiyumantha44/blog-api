@@ -59,9 +59,50 @@ namespace BlogApi.Controllers;
             var created = await _postRepository.CreatePostAsync(post);
             return CreatedAtAction(nameof(GetById), new {id=created.Id}, created);
     }
+
+    [HttpPut("{id}")]
+    [Authorize]
+    public async Task<IActionResult> Update(Guid id, [FromBody] UpdatePostRequest request)
+    {
+        var post = await _postRepository.GetByIdAsync(id);
+        if (post == null)
+            return NotFound();
+        
+        // RESOURCE-BASED CHECK: Only owner can edit
+        var userId = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+        if (post.UserId != userId)
+            return Forbid();  // 403 Forbidden
+        
+        post.Title = request.Title;
+        post.Content = request.Content;
+        await _postRepository.UpdateAsync(post);
+        
+        return Ok(post);
+    }
+
+    [HttpDelete("{id}")]
+    [Authorize]
+    public async Task<IActionResult> Delete(Guid id)
+    {
+        var post = await _postRepository.GetByIdAsync(id);
+        if (post == null)
+            return NotFound();
+        
+        var userId = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+        if (post.UserId != userId)
+            return Forbid();
+        
+        await _postRepository.DeleteAsync(id);
+        return NoContent();
+    }
 }
 public class CreatePostRequest
 {
     public string Title { get; set; } = string.Empty;
     public string Content { get; set; } = string.Empty;
+}
+public class UpdatePostRequest
+{
+    public string Title {get; set;} = string.Empty;
+    public string Content {get; set;} = string.Empty;
 }

@@ -23,6 +23,16 @@ namespace BlogApi.Repositories
             return post;
         }
 
+        public async Task DeleteAsync(Guid id)
+        {
+            var post = await GetByIdAsync(id);
+            if(post != null)
+            {
+                _context.Posts.Remove(post);
+                await _context.SaveChangesAsync();
+            }
+        }
+
         public async Task<List<Post>> GetAllPostsWithCommentsAsync()
         {
             return await _context.Posts
@@ -30,6 +40,15 @@ namespace BlogApi.Repositories
                                 .Include(p=> p.Comments)
                                 .ThenInclude(c=>c.User)
                                 .ToListAsync();
+        }
+
+        public async Task<Post?> GetByIdAsync(Guid id)
+        {
+            if(id == Guid.Empty)
+                return null;
+            
+            Post post = await _context.Posts.FirstOrDefaultAsync(p=> p.Id == id);
+            return post;
         }
 
         public async Task<Post> GetPostByIdWithCommentsAsync(Guid id)
@@ -41,6 +60,12 @@ namespace BlogApi.Repositories
                                 .Include(p => p.Comments)
                                 .ThenInclude(c => c.User)
                                 .FirstOrDefaultAsync(p => p.Id == id);
+        }
+
+        public async Task UpdateAsync(Post post)
+        {
+            _context.Posts.Update(post);
+            await _context.SaveChangesAsync();
         }
     }
 }

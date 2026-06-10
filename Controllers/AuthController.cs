@@ -30,14 +30,22 @@ public class AuthController : ControllerBase
     }
     
     [HttpPost("login")]
-    public async Task<IActionResult> Login([FromBody] LoginRequest request)
+    public async Task<IActionResult> Login(LoginDto dto)
     {
-        var token = await _authService.LoginAsync(request.Email, request.Password);
+        var response = await _authService.LoginAsync(dto.Email, dto.Password);
+        if (response == null)
+            return Unauthorized("Invalid email or password");
         
-        if (token == null)
-            return Unauthorized(new { message = "Invalid email or password" });
+        return Ok(response);
+    }
+    [HttpPost("refresh")]
+    public async Task<IActionResult> Refresh([FromBody] RefreshTokenDto dto)
+    {
+        var response = await _authService.RefreshTokenAsync(dto.RefreshToken);
+        if (response == null)
+            return Unauthorized("Invalid or expired refresh token");
         
-        return Ok(new { token });
+        return Ok(response);
     }
 }
 
@@ -49,8 +57,12 @@ public class RegisterRequest
     public string Password { get; set; } = string.Empty;
 }
 
-public class LoginRequest
+public class LoginDto
 {
     public string Email { get; set; } = string.Empty;
     public string Password { get; set; } = string.Empty;
+}
+public class RefreshTokenDto
+{
+    public string RefreshToken { get; set; } = string.Empty;
 }

@@ -11,5 +11,8 @@ namespace BlogApi.Repositories
         Task<List<Post>> GetAllPostsWithCommentsAsync();
         Task<Post> GetPostByIdWithCommentsAsync(Guid id);
         Task<Post> CreatePostAsync(Post post);
+        Task<Post?> GetByIdAsync(Guid id);  // Without Includes (faster for updates)
+        Task UpdateAsync(Post post);
+        Task DeleteAsync(Guid id);
     }
 }
